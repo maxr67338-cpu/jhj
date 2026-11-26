@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101018">
+  <meta name="description" content="Erstelle ein Quiz und spiele es mit bis zu sechs Leuten.">
+  <title>Rundenquiz — Zusammen spielen</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="backdrop glow-one"></div><div class="backdrop glow-two"></div>
+  <header class="topbar">
+    <a class="brand" href="./"><span class="brand-mark">R</span><span>runden<span class="brand-light">quiz</span></span></a>
+    <div class="top-status"><i class="status-dot" id="connection-dot"></i><span id="connection-label">Bereit zum Spielen</span></div>
+  </header>
+
+  <main id="app" class="app-shell">
+    <section id="welcome-view" class="welcome-view">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="eyebrow-line"></span> EUER QUIZ. EURE RUNDE.</div>
+        <h1>Wer kennt sich<br><span class="gradient-text">am besten aus?</span></h1>
+        <p class="hero-sub">Erstellt eure eigenen Fragen und spielt live zusammen — mit bis zu sechs Leuten, egal wo ihr seid.</p>
+        <div class="feature-row"><span><b>✳</b> Bis zu 6 Spieler</span><span><b>↗</b> Mit Einladungslink</span><span><b>◷</b> In wenigen Minuten</span></div>
+      </div>
+      <div class="entry-card">
+        <div class="card-kicker">LOS GEHT'S</div>
+        <h2>Wer spielt mit?</h2>
+        <p class="muted">Wählt einen Namen für diese Runde.</p>
+        <label class="field-label" for="player-name">DEIN NAME</label>
+        <input id="player-name" class="text-input" maxlength="20" placeholder="z. B. Alex" autocomplete="nickname">
+        <button id="create-room" class="button button-primary full-width"><span>Neue Gruppe erstellen</span><span class="button-arrow">↗</span></button>
+        <div class="divider"><span></span><em>ODER MIT LINK BEITRETEN</em><span></span></div>
+        <div class="join-row"><input id="room-code" class="text-input" maxlength="8" placeholder="Gruppencode" autocomplete="off"><button id="join-room" class="button button-outline">Beitreten</button></div>
+        <p id="entry-error" class="error-text" aria-live="polite"></p>
+        <div class="privacy-note"><span class="lock-icon">◈</span><span>Nur ein Anzeigename — keine Anmeldung nötig.</span></div>
+      </div>
+    </section>
+
+    <section id="room-view" class="room-view hidden">
+      <div class="room-header">
+        <div><div class="eyebrow"><span class="eyebrow-line"></span> DEINE RUNDE</div><h1 id="room-title">Quiz-Gruppe</h1><p id="room-subtitle" class="muted">Lade deine Freunde ein und legt los.</p></div>
+        <button id="leave-room" class="button button-ghost">Verlassen ↗</button>
+      </div>
+      <div class="room-grid">
+        <aside class="side-column">
+          <section class="panel players-panel">
+            <div class="panel-heading"><div><span class="panel-kicker">LIVE DABEI</span><h2>Die Gruppe <span id="player-count" class="count-pill">1 / 6</span></h2></div><span class="live-tag"><i class="status-dot"></i> LIVE</span></div>
+            <div id="players-list" class="players-list"></div>
+            <div class="invite-box"><div class="invite-copy"><span class="panel-kicker">FREUNDE EINLADEN</span><strong>Die Runde füllt sich zusammen.</strong></div><button id="copy-invite" class="button button-small">Link kopieren <span>⧉</span></button></div>
+            <p id="invite-hint" class="invite-hint">Der Link ist nur für diese Gruppe.</p>
+          </section>
+          <section class="panel leader-panel" id="leader-panel">
+            <div class="panel-heading"><div><span class="panel-kicker">GRUPPENLEITUNG</span><h2>Rollen & Start</h2></div><span class="crown">♛</span></div>
+            <label for="question-maker" class="field-label">WER ERSTELLT DIE FRAGEN?</label>
+            <select id="question-maker" class="text-input"></select>
+            <p class="helper-text">Nur die Gruppenleitung kann Rollen wählen und das Quiz starten.</p>
+            <button id="start-game" class="button button-primary full-width" disabled>Quiz starten <span class="button-arrow">→</span></button>
+            <p id="leader-note" class="helper-text center-text">Wartet, bis der Fragensteller Fragen erstellt.</p>
+          </section>
+        </aside>
+
+        <section class="main-column">
+          <section id="author-panel" class="panel author-panel hidden">
+            <div class="panel-heading"><div><span class="panel-kicker">QUIZ VORBEREITEN</span><h2>Deine Fragen</h2></div><span id="question-total" class="count-pill">0 Fragen</span></div>
+            <p class="muted">Füge so viele Fragen hinzu, wie du möchtest. Jede Frage hat zwei oder vier Antwortmöglichkeiten.</p>
+            <div id="question-editor-list" class="question-editor-list"></div>
+            <div class="editor-actions"><button id="add-question" class="button button-outline">＋ Frage hinzufügen</button><button id="save-questions" class="button button-primary">Fragen speichern <span class="button-arrow">→</span></button></div>
+            <p id="author-note" class="helper-text" aria-live="polite"></p>
+          </section>
+
+          <section id="waiting-panel" class="panel waiting-panel">
+            <div class="waiting-illustration"><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="orbit-core">?</div><span class="float-dot dot-a">✳</span><span class="float-dot dot-b">✦</span><span class="float-dot dot-c">✧</span></div>
+            <span class="panel-kicker">GLEICH GEHT'S LOS</span><h2 id="waiting-title">Deine Runde wartet auf dich.</h2><p id="waiting-copy" class="muted">Teile den Einladungslink. Sobald alle da sind, kann es losgehen.</p>
+          </section>
+
+          <section id="play-panel" class="panel play-panel hidden">
+            <div class="question-progress"><span id="question-counter">FRAGE 1 / 4</span><div class="progress-track"><div id="progress-fill" class="progress-fill"></div></div><span id="score-label" class="score-label">0 Punkte</span></div>
+            <div class="question-content"><div class="question-badge">DEINE FRAGE</div><h2 id="question-text">Frage erscheint hier</h2><p id="question-author" class="muted"></p></div>
+            <div id="answer-options" class="answer-options"></div>
+            <p id="answer-feedback" class="answer-feedback" aria-live="polite"></p>
+            <button id="next-question" class="button button-primary full-width hidden">Weiter <span class="button-arrow">→</span></button>
+          </section>
+
+          <section id="results-panel" class="panel results-panel hidden"><div class="result-icon">✦</div><span class="panel-kicker">RUNDE GESCHAFFT</span><h2>Das ist euer Ergebnis</h2><div id="scoreboard" class="scoreboard"></div><button id="back-to-room" class="button button-outline">Zur Gruppe zurück</button></section>
+        </section>
+      </div>
+      <p id="room-error" class="error-text room-error" aria-live="polite"></p>
+    </section>
+  </main>
+  <footer class="footer"><span>rundenquiz <span class="footer-dot">·</span> Kleine Runde, große Fragen.</span><span>Bis zu 6 Spieler <span class="footer-dot">·</span> Einladungslink <span class="footer-dot">·</span> Eigene Fragen</span></footer>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="config.js"></script><script src="app.js"></script>
+</body>
+</html>
